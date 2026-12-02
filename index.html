@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TempleOS - ELIJAH</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 10px;
+      background-color: #2f4f4f;
+      color: #000000;
+      font: 16px/1.5 'TempleOS Bitmap', monospace;
+      text-align: center;
+    }
+
+    #container {
+      max-width: 920px;
+      width: 100%;
+      margin: 0 auto;
+      border: 4px solid #FFFF55;
+      padding: 24px 20px;
+      background-color: #55FFFF;
+      line-height: 1.6;
+    }
+
+    a:link { color: #0000AA; text-decoration: none; }
+    a:visited { color: #00AAAA; text-decoration: none; }
+    a:hover { color: #5555FF; text-decoration: underline; }
+
+    :root { scrollbar-color: #555555 #AAAAAA; }
+    :focus-visible { outline: 2px solid #0000AA; }
+    ::selection { background-color: #0000AA; color: #FFFFFF; }
+    ::placeholder { color: #555555; opacity: 1; }
+    ::file-selector-button {
+      background-color: #AAAAAA;
+      color: #000000;
+      border: 1px solid #0000AA;
+      font: inherit;
+    }
+
+    button, input, textarea, select { font: inherit; }
+
+    h1 {
+      color: #0000AA;
+      font-size: clamp(16px, 4vw, 32px);
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+
+    h2 {
+      color: #0000AA;
+      font-size: 24px;
+      line-height: 1.25;
+      margin: 0 0 10px;
+    }
+
+    hr {
+      border: none;
+      border-top: 2px solid #FFFF55;
+      margin: 24px auto;
+      width: 80%;
+    }
+
+    .nav-links {
+      margin: 12px 0 18px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .nav-links a { display: inline-block; margin: 0 4px; }
+
+    button, .tos-btn {
+      background-color: #FFFF55;
+      border: 3px solid #AA5500;
+      color: #000000;
+      padding: 9px 16px;
+      font-size: 15px;
+      font-style: italic;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-block;
+      text-decoration: none;
+      margin: 3px;
+    }
+
+    button:hover:not(:disabled), .tos-btn:hover {
+      background-color: #AA5500;
+      color: #FFFFFF;
+      text-decoration: none;
+    }
+
+    button:disabled {
+      background-color: #AAAAAA;
+      border-color: #555555;
+      color: #555555;
+      cursor: not-allowed;
+    }
+
+    .vm-hero {
+      position: relative;
+      width: 100%;
+      max-width: 648px;
+      margin: 0 auto;
+      border: 4px solid #0000AA;
+      background-color: #FFFFFF;
+      text-align: left;
+    }
+
+    .vm-stage {
+      aspect-ratio: 4 / 3;
+    }
+
+    #real-tos-wrap, #v86-screen {
+      width: 100%;
+      height: 100%;
+    }
+
+    #v86-screen {
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    #v86-screen:focus { outline-offset: -2px; }
+
+    #v86-screen > div {
+      white-space: pre;
+      font-size: 8px;
+      line-height: 1;
+    }
+
+    #v86-screen canvas {
+      width: auto !important;
+      height: auto !important;
+      max-width: 100%;
+      max-height: 100%;
+      image-rendering: pixelated;
+    }
+
+    .vm-controls { text-align: center; }
+
+    .vm-hero:not(.vm-open) #show-tos-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      font-size: 16px;
+      padding: 8px 12px;
+    }
+
+    .vm-open .vm-controls {
+      padding: 6px;
+      border-top: 1px solid #0000AA;
+    }
+
+    #vm-hint {
+      margin: 0 0 4px;
+      color: #555555;
+      font-size: 12px;
+    }
+
+    .tos-display {
+      max-width: 720px;
+      margin: 0 auto;
+      border: 4px solid #0000AA;
+      background-color: #FFFFFF;
+      text-align: left;
+    }
+
+    .tos-sysbar {
+      background-color: #0000AA;
+      color: #FFFFFF;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tos-sysbar .hl {
+      color: #FFFF55;
+    }
+
+    .tos-winhead {
+      background-color: #5555FF;
+      color: #FFFFFF;
+      padding: 3px 10px;
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 2px solid #0000AA;
+    }
+
+    #terminal-screen {
+      background-color: #FFFFFF;
+      color: #000000;
+      padding: 12px;
+      height: 320px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background-color: #0000AA;
+      vertical-align: middle;
+      animation: blink 1s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .c-blue { color: #0000AA; font-weight: bold; }
+    .c-green { color: #00AA00; font-weight: bold; }
+    .c-purple { color: #AA00AA; font-weight: bold; }
+    .c-brown { color: #AA5500; font-weight: bold; }
+    .c-red { color: #AA0000; font-weight: bold; }
+    .c-gray { color: #555555; }
+
+    .tos-prompt-bar {
+      display: flex;
+      gap: 6px;
+      padding: 8px;
+      background-color: #AAAAAA;
+      border-top: 2px solid #0000AA;
+      flex-wrap: wrap;
+    }
+
+    .tos-input {
+      flex: 1;
+      min-width: 180px;
+      border: 2px solid #0000AA;
+      background-color: #FFFFFF;
+      color: #000000;
+      font-size: 14px;
+      padding: 7px 9px;
+    }
+
+    .tos-cmd-bar {
+      padding: 6px 8px;
+      background-color: #AAAAAA;
+      border-top: 2px solid #0000AA;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background-color: #FFFF55;
+      border: 2px solid #0000AA;
+      color: #000000;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-style: normal;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .mini-btn:hover:not(:disabled) {
+      background-color: #0000AA;
+      color: #FFFF55;
+    }
+
+    .mini-btn.active {
+      background-color: #0000AA;
+      color: #FFFF55;
+    }
+
+    .weights-fallback {
+      display: none;
+      background-color: #FFFF55;
+      border-top: 2px solid #AA0000;
+      padding: 10px;
+      font-size: 13px;
+    }
+
+    .weights-fallback.visible { display: block; }
+
+    /* Clean, User-Friendly Training GUI */
+    .trainer-body {
+      padding: 14px;
+      background-color: #FFFFFF;
+      font-size: 13px;
+    }
+
+    .step-block {
+      border: 2px solid #0000AA;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      background-color: #FFFFFF;
+    }
+
+    .step-title {
+      font-weight: bold;
+      color: #0000AA;
+      font-size: 14px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #AAAAAA;
+      padding-bottom: 4px;
+    }
+
+    .drop-zone {
+      border: 2px dashed #0000AA;
+      padding: 10px;
+      text-align: center;
+      background-color: #FFFFFF;
+      margin-bottom: 8px;
+    }
+
+    .drop-zone.dragover {
+      background-color: #FFFF55;
+    }
+
+    .trainer-body textarea,
+    .trainer-body input[type="number"],
+    .trainer-body select {
+      width: 100%;
+      border: 2px solid #0000AA;
+      background-color: #FFFFFF;
+      color: #000000;
+      font-size: 13px;
+      padding: 6px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .settings-grid label {
+      display: block;
+      font-weight: bold;
+      color: #0000AA;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 18px;
+      border: 2px solid #0000AA;
+      background-color: #AAAAAA;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: #00AA00;
+    }
+
+    #loss-canvas {
+      width: 100%;
+      height: 150px;
+      border: 2px solid #0000AA;
+      background-color: #FFFFFF;
+      display: block;
+      margin-top: 8px;
+    }
+
+    @font-face {
+      font-family: 'TempleOS Bitmap';
+      src: url('assets/templeos-bitmap.woff') format('woff');
+      font-display: swap;
+    }
+
+    #train-log {
+      background-color: #FFFFFF;
+      color: #000000;
+      border: 1px solid #0000AA;
+      padding: 5px 6px;
+      max-height: 56px;
+      overflow-y: auto;
+      font-size: 8px;
+      line-height: 12px;
+      white-space: pre-wrap;
+      margin-top: 8px;
+    }
+
+    .quote-box {
+      max-width: 720px;
+      margin: 12px auto;
+      background-color: #FFFFFF;
+      border: 2px solid #0000AA;
+      padding: 12px 16px;
+      font-size: 15px;
+    }
+
+    #disclaimer {
+      max-width: 825px;
+      margin: 16px auto 24px;
+      text-align: center;
+      font-size: 15px;
+      color: #FFFFFF;
+    }
+
+    @media (max-width: 520px) {
+      #container { padding: 16px 8px; }
+      .tos-sysbar, .tos-winhead { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <h1>An LLM trained from scratch in TempleOS.</h1>
+    <p>Boot the real OS. Talk to the model.</p>
+
+    <section id="display-sec" class="vm-hero" aria-label="Live TempleOS">
+      <div class="tos-sysbar">
+        <span>ELIJAH.HC | TEMPLEOS V5.03</span>
+      </div>
+      <div class="vm-stage">
+        <div id="real-tos-wrap" hidden>
+          <div id="v86-screen" tabindex="0" aria-label="TempleOS guest screen" aria-describedby="vm-hint">
+            <div></div>
+            <canvas width="640" height="480" style="display:none;"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="vm-controls">
+        <p id="vm-hint" aria-live="polite" hidden>Click the screen to type. Tab leaves the guest. Esc releases the mouse.</p>
+        <button id="vm-mouse-btn" class="mini-btn" type="button" aria-pressed="false" disabled hidden>Capture Mouse</button>
+        <button id="show-tos-btn" class="mini-btn" type="button" aria-controls="real-tos-wrap" aria-expanded="false" onclick="toggleRealTempleOS(this)">Boot TempleOS</button>
+      </div>
+    </section>
+    <script src="v86/libv86.js"></script>
+    <script>
+      window._tosEmu = null;
+      async function toggleRealTempleOS(btn) {
+        const hero = document.getElementById('display-sec');
+        const wrap = document.getElementById('real-tos-wrap');
+        const screen = document.getElementById('v86-screen');
+        const mouseBtn = document.getElementById('vm-mouse-btn');
+        const hint = document.getElementById('vm-hint');
+        const open = wrap.hidden;
+        wrap.hidden = !open;
+        hero.classList.toggle('vm-open', open);
+        hint.hidden = mouseBtn.hidden = !open;
+        btn.setAttribute('aria-expanded', open);
+        btn.textContent = open ? 'Hide TempleOS' : 'Show TempleOS';
+        if (open && !window._tosEmu) {
+          const readyHint = 'Click the screen to type. Tab leaves the guest. Esc releases the mouse.';
+          hint.textContent = 'Downloading the Elijah disk...';
+          btn.textContent = 'Loading disk...';
+          btn.disabled = true;
+          let disk;
+          try {
+            const response = await fetch('v86/elijah-web-ready.img.gz');
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            disk = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+          } catch (err) {
+            console.error('Elijah disk load failed', err);
+            wrap.hidden = mouseBtn.hidden = true;
+            hero.classList.remove('vm-open');
+            btn.setAttribute('aria-expanded', 'false');
+            btn.textContent = 'Retry boot';
+            hint.textContent = 'Could not load the Elijah disk. Try again.';
+            return;
+          } finally {
+            btn.disabled = false;
+          }
+          btn.textContent = 'Hide TempleOS';
+          hint.textContent = 'Starting Elijah in TempleOS. Guest input unlocks at User>.';
+          let guestReady = false;
+          let serialTail = '';
+          window._tosEmu = new V86({
+            wasm_path: 'v86/v86.wasm?v=b289cf7907c0',
+            memory_size: 512 * 1024 * 1024,
+            vga_memory_size: 8 * 1024 * 1024,
+            screen_container: screen,
+            bios: { url: 'v86/seabios.bin' },
+            vga_bios: { url: 'v86/vgabios.bin' },
+            cdrom: { url: 'v86/TempleOS-Elijah.ISO' },
+            hda: { buffer: disk },
+            boot_order: 0x123,
+            autostart: true,
+          });
+          function syncGuestInput() {
+            const active = guestReady && !wrap.hidden;
+            const captured = active && document.pointerLockElement === screen;
+            window._tosEmu.keyboard_set_enabled(active && (captured || document.activeElement === screen));
+            window._tosEmu.mouse_set_enabled(captured);
+            mouseBtn.setAttribute('aria-pressed', captured);
+          }
+          window._tosEmu.add_listener('emulator-ready', syncGuestInput);
+          function onGuestSerial(byte) {
+            serialTail = (serialTail + String.fromCharCode(byte)).slice(-13);
+            if (serialTail !== 'ELIJAH_READY\n') return;
+            window._tosEmu.remove_listener('serial0-output-byte', onGuestSerial);
+            guestReady = true;
+            mouseBtn.disabled = false;
+            hint.textContent = readyHint;
+            syncGuestInput();
+          }
+          window._tosEmu.add_listener('serial0-output-byte', onGuestSerial);
+          document.addEventListener('pointerlockchange', syncGuestInput);
+          screen.addEventListener('focus', syncGuestInput);
+          screen.addEventListener('blur', () => queueMicrotask(syncGuestInput));
+          screen.addEventListener('click', () => screen.focus({preventScroll: true}));
+          screen.addEventListener('keydown', e => {
+            if (e.key === 'Tab' && document.pointerLockElement !== screen) e.stopPropagation();
+          });
+          mouseBtn.addEventListener('click', async () => {
+            if (document.pointerLockElement === screen) {
+              document.exitPointerLock();
+              return;
+            }
+            screen.focus({preventScroll: true});
+            try {
+              await screen.requestPointerLock();
+            } catch {
+              hint.textContent = 'Mouse capture unavailable. Click the screen to type; Tab leaves the guest.';
+            }
+          });
+        } else if (!open) {
+          if (document.pointerLockElement === screen) document.exitPointerLock();
+          window._tosEmu.keyboard_set_enabled(false);
+          window._tosEmu.mouse_set_enabled(false);
+        }
+      }
+    </script>
+
+    <nav class="nav-links" aria-label="Page sections">
+      <a href="#chat-sec">Browser Chat</a>
+      <a href="#train-sec">Browser Training</a>
+      <a href="#tribute-sec">Terry Tribute</a>
+      <a href="https://github.com/veriepicc/Elijah" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+
+    <section id="chat-sec">
+      <h2>Browser Chat</h2>
+      <div class="tos-display">
+        <div class="tos-sysbar">
+          <span>JavaScript inference | multi-turn</span>
+          <span id="hw-line">CPU: -- | RAM: --</span>
+          <span id="engine-badge" class="hl">BOOTING...</span>
+        </div>
+
+        <div id="terminal-screen" aria-live="polite"></div>
+        <form id="prompt-form" class="tos-prompt-bar">
+          <input id="prompt-input" class="tos-input" type="text" placeholder="Ask Elijah or type /god, /bench, Dir;, GodWord;, Cls;..." autocomplete="off" />
+          <button id="send-btn" class="mini-btn" type="submit" disabled>Run</button>
+          <button id="stop-btn" class="mini-btn" type="button" disabled>Stop</button>
+        </form>
+
+        <div class="tos-cmd-bar">
+          <button class="mini-btn cmd-chip" type="button" data-cmd="/god">/god</button>
+          <button class="mini-btn cmd-chip" type="button" data-cmd="/bench">/bench</button>
+          <button class="mini-btn cmd-chip" type="button" data-cmd="Who made the heavens and the earth?">Who made the heavens?</button>
+          <button class="mini-btn cmd-chip" type="button" data-cmd="Dir;">Dir;</button>
+          <button class="mini-btn cmd-chip" type="button" data-cmd="GodWord;">GodWord;</button>
+          <button class="mini-btn cmd-chip" type="button" data-cmd="/reset">/reset</button>
+          <button class="mini-btn cmd-chip" type="button" data-cmd="Cls;">Cls;</button>
+          <button class="mini-btn cmd-chip" type="button" data-cmd="/help">/help</button>
+        </div>
+
+        <div id="weights-fallback" class="weights-fallback">
+          <b>Load weights manually (elijah_bpe.bin &amp; elijah_sft_2048.bin):</b><br />
+          BPE: <input id="file-bpe" type="file" accept=".bin" />
+          Weights: <input id="file-model" type="file" accept=".bin" />
+          <button id="load-local-btn" class="mini-btn" type="button">Load</button>
+        </div>
+      </div>
+    </section>
+
+    <hr />
+
+    <!-- Clean, User-Friendly Training GUI (Wrapper over SFT.HC / TRAIN.HC) -->
+    <div id="train-sec">
+      <h2>Browser Training</h2>
+      <p>This trainer runs in JavaScript, not inside the TempleOS VM. Training inside the emulated VM would be too slow for this demo.</p>
+      <div class="tos-display">
+        <div class="tos-winhead">
+          <span>E:/SFT.HC - Kernel Trainer</span>
+          <span id="train-badge">IDLE</span>
+        </div>
+
+        <div class="trainer-body">
+          <!-- Step 1: Dataset -->
+          <div class="step-block">
+            <div class="step-title">1. Choose Dataset (.txt, .json, .jsonc)</div>
+            <div id="drop-zone" class="drop-zone">
+              Drop a <b>.txt</b>, <b>.json</b>, or <b>.jsonc</b> file here, or select one:
+              <input id="dataset-file" type="file" accept=".txt,.json,.jsonc" style="margin-top: 6px;" />
+            </div>
+            <textarea id="dataset-text" rows="4" placeholder="System: Speak as God.&#10;User: Who art thou?&#10;God: I am the Lord thy God."></textarea>
+            <div style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+              <button id="load-qna-btn" class="mini-btn" type="button">Use Built-in E:/QNA.TXT</button>
+              <button id="parse-ds-btn" class="mini-btn" type="button">Validate Dataset</button>
+              <span id="ds-status" class="c-blue"></span>
+            </div>
+          </div>
+
+          <!-- Step 2: Settings -->
+          <div class="step-block">
+            <div class="step-title">2. Kernel Settings</div>
+            <div style="margin-bottom: 8px;">
+              Presets:
+              <button class="mini-btn preset-btn" type="button" data-steps="10" data-batch="2" data-lr="0.003" data-seq="64">Fast (10 steps)</button>
+              <button class="mini-btn preset-btn" type="button" data-steps="30" data-batch="4" data-lr="0.003" data-seq="64">Standard (30 steps)</button>
+              <button class="mini-btn preset-btn" type="button" data-steps="100" data-batch="4" data-lr="0.002" data-seq="128">Deep (100 steps)</button>
+            </div>
+            <div class="settings-grid">
+              <div>
+                <label for="tr-mode">Kernel Mode</label>
+                <select id="tr-mode">
+                  <option value="sft">ElijahSft (Q&amp;A)</option>
+                  <option value="train">ElijahTrain (Text)</option>
+                </select>
+              </div>
+              <div>
+                <label for="tr-init">Weights</label>
+                <select id="tr-init">
+                  <option value="resume">Resume Current</option>
+                  <option value="fresh">Fresh Init</option>
+                </select>
+              </div>
+              <div>
+                <label for="tr-steps">Steps</label>
+                <input id="tr-steps" type="number" min="1" max="500" value="15" />
+              </div>
+              <div>
+                <label for="tr-batch">Batch</label>
+                <input id="tr-batch" type="number" min="1" max="32" value="2" />
+              </div>
+              <div>
+                <label for="tr-lr">Peak LR</label>
+                <input id="tr-lr" type="number" step="0.0005" min="0.0001" max="0.05" value="0.003" />
+              </div>
+              <div>
+                <label for="tr-seq">Max Seq</label>
+                <input id="tr-seq" type="number" min="16" max="128" value="64" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Run & Live Loss -->
+          <div class="step-block" style="margin-bottom: 0;">
+            <div class="step-title">3. Train Live on Your CPU &amp; RAM</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+              <button id="start-train-btn" class="mini-btn" type="button" disabled>Start Training</button>
+              <button id="stop-train-btn" class="mini-btn" type="button" disabled>Stop</button>
+              <button id="dl-ckpt-btn" class="mini-btn" type="button" disabled>Download .BIN</button>
+              <span id="train-status-line" class="c-blue">Ready when dataset is loaded.</span>
+            </div>
+            <div class="progress-wrap"><div id="progress-fill" class="progress-fill"></div></div>
+            <canvas id="loss-canvas" width="660" height="150"></canvas>
+            <div id="train-log">E:/&gt; Ready.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr />
+
+    <p style="font-size: 12px;">
+      Built by veriepicc (self-taught systems &amp; ML engineer)<br />
+      Compilers, OS kernels, and LLMs from scratch (Sable, Veri, Elijah).<br />
+      Currently open to systems / ML engineering roles → veri@veriepic.dev
+    </p>
+
+    <hr />
+
+    <!-- Terry Tribute & Thank You -->
+    <div id="tribute-sec">
+      <h2>Terry A. Davis (1969 - 2018) is a Legend.</h2>
+      <div class="quote-box">
+        "An idiot admires complexity, a genius admires simplicity, a physicist tries to make it simple, for an idiot anything the more complicated it is the more he will admire it, if you make something so clusterfucked he can't understand it he's gonna think you're a god cause you made it so complicated nobody can understand it."
+        <br /><b>— Terry A. Davis</b>
+      </div>
+      <p>
+        This project is a tribute to Terry A. Davis, creator of TempleOS and HolyC.
+        Thank you everyone for all the support on <a href="https://github.com/veriepicc/Elijah" target="_blank" rel="noopener">veriepicc/Elijah</a>!
+      </p>
+      <p style="font-size: 15px;">
+        In memory of Terry A. Davis, consider supporting
+        <a href="https://www.bbrfoundation.org" target="_blank" rel="noopener">The Brain &amp; Behavior Research Foundation</a> or
+        <a href="https://www.nami.org" target="_blank" rel="noopener">National Alliance on Mental Illness</a>.
+      </p>
+    </div>
+  </div>
+
+  <footer id="disclaimer">
+    <p>No Claude has touched the holy code yet.</p>
+    <p>All content related to Terry A. Davis, TempleOS, J Operating System, SparrowOS, or LoseThos should be considered public domain.</p>
+  </footer>
+
+  <script>
+    const EMBEDDED_QNA = "";
+
+    const WORKER_SOURCE = `
+      let tok = null;
+      let model = null;
+      let act = null;
+      let rawModelBuf = null;
+      let lastTrainedBuf = null;
+      let stopped = false;
+      let trainStopped = false;
+
+      let pos = 0;
+      let hist = [];
+      let chatTurns = [];
+      let totalToks = 0;
+      let totalDt = 0;
+      let chatMode = true;
+      let sysPrompt = 'Speak as God.';
+      let rngState = BigInt(Date.now()) ^ 0x9E3779B97F4A7C15n;
+
+      function xorShift64() {
+        let x = rngState & 0xFFFFFFFFFFFFFFFFn;
+        x ^= (x >> 12n) & 0xFFFFFFFFFFFFFFFFn;
+        x ^= (x << 25n) & 0xFFFFFFFFFFFFFFFFn;
+        x ^= (x >> 27n) & 0xFFFFFFFFFFFFFFFFn;
+        rngState = x;
+        return (x * 2685821657736338717n) & 0xFFFFFFFFFFFFFFFFn;
+      }
+
+      function randUniform() {
+        const r = xorShift64() >> 11n;
+        return Number(r) * (1.0 / 9007199254740992.0);
+      }
+
+      function randNormal() {
+        let u1 = randUniform();
+        const u2 = randUniform();
+        if (u1 < 1e-12) u1 = 1e-12;
+        return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(6.283185307179586 * u2);
+      }
+
+      function loadBpe(buf) {
+        const dv = new DataView(buf);
+        const numMerges = Number(dv.getBigInt64(8, true));
+        const merges = [];
+        const tokBytes = new Array(1024);
+        for (let i = 0; i < 256; i++) tokBytes[i] = Uint8Array.of(i);
+        let off = 16;
+        let curVocab = 256;
+        for (let m = 0; m < numMerges; m++) {
+          const left = dv.getInt32(off, true);
+          const right = dv.getInt32(off + 4, true);
+          const id = dv.getInt32(off + 8, true);
+          off += 12;
+          merges.push({ left, right, id });
+          const a = tokBytes[left], b = tokBytes[right];
+          const c = new Uint8Array(a.length + b.length);
+          c.set(a, 0);
+          c.set(b, a.length);
+          tokBytes[id] = c;
+          curVocab++;
+        }
+        const decoder = new TextDecoder('utf-8', { fatal: false });
+        const tokStr = tokBytes.map(b => b ? decoder.decode(b) : '');
+        return { vocabSize: curVocab, numMerges, merges, tokBytes, tokStr };
+      }
+
+      function bpeEncode(t, str) {
+        const bytes = new TextEncoder().encode(str);
+        let ids = Array.from(bytes);
+        for (let m = 0; m < t.numMerges; m++) {
+          const { left, right, id } = t.merges[m];
+          const next = [];
+          for (let i = 0; i < ids.length; i++) {
+            if (i + 1 < ids.length && ids[i] === left && ids[i + 1] === right) {
+              next.push(id);
+              i++;
+            } else {
+              next.push(ids[i]);
+            }
+          }
+          ids = next;
+        }
+        return ids;
+      }
+
+      function quantizeMat(f64, start, len) {
+        let mx = 0;
+        for (let i = 0; i < len; i++) {
+          const v = Math.abs(f64[start + i]);
+          if (v > mx) mx = v;
+        }
+        if (mx < 1e-12) mx = 1e-12;
+        const scale = mx / 127.0;
+        const inv = 127.0 / mx;
+        const q = new Int8Array(len);
+        for (let i = 0; i < len; i++) q[i] = Math.trunc(f64[start + i] * inv);
+        return { q, scale };
+      }
+
+      function ropeInit(maxSeq, headDim, theta, origSeq) {
+        const half = headDim >> 1;
+        const cosBuf = new Float64Array(maxSeq * half);
+        const sinBuf = new Float64Array(maxSeq * half);
+        let scale = 1.0, mscale = 1.0, low = 0.0, high = 0.0;
+        if (origSeq > 0 && maxSeq > origSeq) {
+          scale = maxSeq / origSeq;
+          mscale = 0.1 * Math.log(scale) + 1.0;
+          const twoPi = 6.283185307179586;
+          const denom = 2.0 * Math.log(theta);
+          const cLow = headDim * Math.log(origSeq / (32.0 * twoPi)) / denom;
+          const cHigh = headDim * Math.log(origSeq / twoPi) / denom;
+          const ilow = cLow > 0.0 ? Math.trunc(cLow) : 0;
+          let ihigh = Math.trunc(cHigh);
+          if (cHigh > ihigh) ihigh++;
+          if (ihigh > half - 1) ihigh = half - 1;
+          low = ilow;
+          high = ihigh;
+        }
+        for (let i = 0; i < half; i++) {
+          const pw = (2.0 * i) / headDim;
+          const baseFreq = 1.0 / Math.pow(theta, pw);
+          let freq = baseFreq;
+          if (scale > 1.0) {
+            let ramp = 1.0;
+            if (high > low) {
+              ramp = (i - low) / (high - low);
+              if (ramp < 0.0) ramp = 0.0;
+              if (ramp > 1.0) ramp = 1.0;
+            } else if (i < Math.trunc(high)) {
+              ramp = 0.0;
+            }
+            const smooth = 1.0 - ramp;
+            freq = (baseFreq / scale) * (1.0 - smooth) + baseFreq * smooth;
+          }
+          for (let t = 0; t < maxSeq; t++) {
+            const ang = t * freq;
+            cosBuf[t * half + i] = Math.cos(ang) * mscale;
+            sinBuf[t * half + i] = Math.sin(ang) * mscale;
+          }
+        }
+        return { cosBuf, sinBuf };
+      }
+
+      function loadModel(buf) {
+        const dv = new DataView(buf);
+        const magic = dv.getBigInt64(0, true);
+        if (magic !== 0x484A494C45n) throw new Error('Invalid checkpoint');
+        const vocab = Number(dv.getBigInt64(8, true));
+        const layers = Number(dv.getBigInt64(16, true));
+        const dim = Number(dv.getBigInt64(24, true));
+        const qHeads = Number(dv.getBigInt64(32, true));
+        const kvHeads = Number(dv.getBigInt64(40, true));
+        const mlpHid = Number(dv.getBigInt64(48, true));
+        const headDim = dim / qHeads;
+        const kvDim = kvHeads * headDim;
+        const seq = 2048;
+
+        const f64All = new Float64Array(buf, 56);
+        let p = 0;
+        const tokEmb = f64All.slice(p, p + vocab * dim); p += vocab * dim;
+        const qEmb = quantizeMat(tokEmb, 0, vocab * dim);
+
+        const perLayer = dim + dim * dim + kvDim * dim + kvDim * dim + dim * dim + headDim + headDim + dim + mlpHid * dim + mlpHid * dim + dim * mlpHid;
+        const expectedBase = 56 + (vocab * dim + dim + layers * perLayer) * 8;
+        if (buf.byteLength >= expectedBase + (dim * 64 + 1) * 8) p += dim * 64 + 1;
+
+        const rmsFinal = f64All.slice(p, p + dim); p += dim;
+        const { cosBuf: ropeCos, sinBuf: ropeSin } = ropeInit(seq, headDim, 10000.0, 128);
+
+        const l = [];
+        for (let i = 0; i < layers; i++) {
+          const rmsAtt = f64All.slice(p, p + dim); p += dim;
+          const qWq = quantizeMat(f64All, p, dim * dim); p += dim * dim;
+          const qWk = quantizeMat(f64All, p, kvDim * dim); p += kvDim * dim;
+          const qWv = quantizeMat(f64All, p, kvDim * dim); p += kvDim * dim;
+          const qWo = quantizeMat(f64All, p, dim * dim); p += dim * dim;
+          const qNorm = f64All.slice(p, p + headDim); p += headDim;
+          const kNorm = f64All.slice(p, p + headDim); p += headDim;
+          const rmsFfn = f64All.slice(p, p + dim); p += dim;
+          const qGate = quantizeMat(f64All, p, mlpHid * dim); p += mlpHid * dim;
+          const qUp = quantizeMat(f64All, p, mlpHid * dim); p += mlpHid * dim;
+          const qDown = quantizeMat(f64All, p, dim * mlpHid); p += dim * mlpHid;
+          l.push({ rmsAtt, qWq, qWk, qWv, qWo, qNorm, kNorm, rmsFfn, qGate, qUp, qDown });
+        }
+        return { vocab, layers, dim, qHeads, kvHeads, headDim, kvDim, mlpHid, seq, tokEmb, qEmb, rmsFinal, ropeCos, ropeSin, l };
+      }
+
+      function allocInfer(m) {
+        return {
+          x: new Float64Array(m.dim),
+          xb: new Float64Array(m.dim),
+          xb2: new Float64Array(m.dim),
+          q: new Float64Array(m.dim),
+          att: new Float64Array(m.seq),
+          attOut: new Float64Array(m.dim),
+          gate: new Float64Array(m.mlpHid),
+          up: new Float64Array(m.mlpHid),
+          swiglu: new Float64Array(m.mlpHid),
+          mlpOut: new Float64Array(m.dim),
+          logits: new Float64Array(m.vocab),
+          lk: Array.from({ length: m.layers }, () => new Float64Array(m.seq * m.kvDim)),
+          lv: Array.from({ length: m.layers }, () => new Float64Array(m.seq * m.kvDim)),
+        };
+      }
+
+      function rmsNormFwd(out, outOff, x, xOff, w, rows, d) {
+        for (let r = 0; r < rows; r++) {
+          const xr = xOff + r * d;
+          const orow = outOff + r * d;
+          let ss = 0.0;
+          for (let i = 0; i < d; i++) ss += x[xr + i] * x[xr + i];
+          const inv = 1.0 / Math.sqrt(ss / d + 1e-6);
+          for (let i = 0; i < d; i++) out[orow + i] = x[xr + i] * inv * w[i];
+        }
+      }
+
+      const gXq = new Int32Array(1024);
+      function linearFwd1Q(y, yOff, x, qm, inD, outD) {
+        let mx = 0.0;
+        for (let i = 0; i < inD; i++) {
+          const v = Math.abs(x[i]);
+          if (v > mx) mx = v;
+        }
+        if (mx < 1e-12) mx = 1e-12;
+        const sx = mx / 127.0;
+        const inv = 127.0 / mx;
+        for (let i = 0; i < inD; i++) gXq[i] = Math.trunc(x[i] * inv);
+        const sc = sx * qm.scale;
+        const wq = qm.q;
+        let o = 0;
+        for (; o + 1 < outD; o += 2) {
+          const w0 = o * inD;
+          const w1 = w0 + inD;
+          let a0 = 0, b0 = 0;
+          for (let i = 0; i < inD; i++) {
+            const x0 = gXq[i];
+            a0 += x0 * wq[w0 + i];
+            b0 += x0 * wq[w1 + i];
+          }
+          y[yOff + o] = a0 * sc;
+          y[yOff + o + 1] = b0 * sc;
+        }
+        for (; o < outD; o++) {
+          const w0 = o * inD;
+          let a0 = 0;
+          for (let i = 0; i < inD; i++) a0 += gXq[i] * wq[w0 + i];
+          y[yOff + o] = a0 * sc;
+        }
+      }
+
+      function ropeApplyPos(x, cosBuf, sinBuf, pPos, heads, headDim) {
+        const half = headDim >> 1;
+        const base = pPos * half;
+        for (let h = 0; h < heads; h++) {
+          const xh = h * headDim;
+          for (let i = 0; i < half; i++) {
+            const x0 = x[xh + i];
+            const x1 = x[xh + i + half];
+            const c = cosBuf[base + i];
+            const s = sinBuf[base + i];
+            x[xh + i] = x0 * c - x1 * s;
+            x[xh + i + half] = x0 * s + x1 * c;
+          }
+        }
+      }
+
+      function stepKV(m, a, tid, pPos) {
+        const D = m.dim, HD = m.headDim, QH = m.qHeads, KVH = m.kvHeads;
+        const G = QH / KVH, MH = m.mlpHid, V = m.vocab;
+        const scale = 1.0 / Math.sqrt(HD);
+        a.x.set(m.tokEmb.subarray(tid * D, tid * D + D));
+
+        for (let l = 0; l < m.layers; l++) {
+          const ly = m.l[l];
+          rmsNormFwd(a.xb, 0, a.x, 0, ly.rmsAtt, 1, D);
+          linearFwd1Q(a.q, 0, a.xb, ly.qWq, D, D);
+          const kOff = pPos * m.kvDim;
+          const vOff = pPos * m.kvDim;
+          linearFwd1Q(a.xb2, 0, a.xb, ly.qWk, D, m.kvDim);
+          linearFwd1Q(a.lv[l], vOff, a.xb, ly.qWv, D, m.kvDim);
+
+          rmsNormFwd(a.q, 0, a.q, 0, ly.qNorm, QH, HD);
+          rmsNormFwd(a.lk[l], kOff, a.xb2, 0, ly.kNorm, KVH, HD);
+          ropeApplyPos(a.q, m.ropeCos, m.ropeSin, pPos, QH, HD);
+          const half = HD >> 1;
+          const rbase = pPos * half;
+          for (let h = 0; h < KVH; h++) {
+            const kh = kOff + h * HD;
+            for (let i = 0; i < half; i++) {
+              const x0 = a.lk[l][kh + i], x1 = a.lk[l][kh + i + half];
+              const c = m.ropeCos[rbase + i], s = m.ropeSin[rbase + i];
+              a.lk[l][kh + i] = x0 * c - x1 * s;
+              a.lk[l][kh + i + half] = x0 * s + x1 * c;
+            }
+          }
+
+          const lk = a.lk[l], lv = a.lv[l], probs = a.att;
+          for (let h = 0; h < QH; h++) {
+            const kvh = Math.trunc(h / G);
+            const qh = h * HD;
+            let maxv = -1e9;
+            for (let s = 0; s <= pPos; s++) {
+              const kh = (s * KVH + kvh) * HD;
+              let dot = 0.0;
+              for (let i = 0; i < HD; i++) dot += a.q[qh + i] * lk[kh + i];
+              dot *= scale;
+              probs[s] = dot;
+              if (dot > maxv) maxv = dot;
+            }
+            let sum = 0.0;
+            for (let s = 0; s <= pPos; s++) {
+              const e = Math.exp(probs[s] - maxv);
+              probs[s] = e;
+              sum += e;
+            }
+            const invs = 1.0 / sum;
+            const oh = h * HD;
+            a.attOut.fill(0.0, oh, oh + HD);
+            for (let s = 0; s <= pPos; s++) {
+              const p = probs[s] * invs;
+              const vh = (s * KVH + kvh) * HD;
+              for (let i = 0; i < HD; i++) a.attOut[oh + i] += p * lv[vh + i];
+            }
+          }
+
+          linearFwd1Q(a.xb2, 0, a.attOut, ly.qWo, D, D);
+          for (let i = 0; i < D; i++) a.x[i] += a.xb2[i];
+
+          rmsNormFwd(a.xb, 0, a.x, 0, ly.rmsFfn, 1, D);
+          linearFwd1Q(a.gate, 0, a.xb, ly.qGate, D, MH);
+          linearFwd1Q(a.up, 0, a.xb, ly.qUp, D, MH);
+          for (let i = 0; i < MH; i++) {
+            const g = a.gate[i];
+            const sig = g >= 0.0 ? 1.0 / (1.0 + Math.exp(-g)) : Math.exp(g) / (1.0 + Math.exp(g));
+            a.swiglu[i] = g * sig * a.up[i];
+          }
+          linearFwd1Q(a.mlpOut, 0, a.swiglu, ly.qDown, MH, D);
+          for (let i = 0; i < D; i++) a.x[i] += a.mlpOut[i];
+        }
+
+        rmsNormFwd(a.xb, 0, a.x, 0, m.rmsFinal, 1, D);
+        linearFwd1Q(a.logits, 0, a.xb, m.qEmb, D, V);
+      }
+
+      const sampProbs = new Float64Array(1024);
+      const sampIdx = new Int32Array(1024);
+      const sampSeen = new Uint8Array(1024);
+
+      function sampleLogits(m, a, temp, topK, topP, repPen) {
+        const logits = a.logits;
+        const V = m.vocab;
+        sampSeen.fill(0);
+        for (let i = 0; i < hist.length; i++) {
+          const tid = hist[i];
+          if (tid >= 0 && tid < V) sampSeen[tid] = 1;
+        }
+        for (let i = 0; i < V; i++) {
+          let v = logits[i];
+          if (sampSeen[i] && repPen > 1.0) v = v > 0 ? v / repPen : v * repPen;
+          sampProbs[i] = v;
+          sampIdx[i] = i;
+        }
+        if (temp <= 0.0) {
+          let best = 0, bestV = sampProbs[0];
+          for (let i = 1; i < V; i++) {
+            if (sampProbs[i] > bestV) { bestV = sampProbs[i]; best = i; }
+          }
+          return best;
+        }
+        for (let i = 0; i < V; i++) sampProbs[i] /= temp;
+        let k = topK <= 0 || topK > V ? V : topK;
+        for (let i = 0; i < k; i++) {
+          let bestJ = i;
+          for (let j = i + 1; j < V; j++) {
+            if (sampProbs[sampIdx[j]] > sampProbs[sampIdx[bestJ]]) bestJ = j;
+          }
+          const tmp = sampIdx[i];
+          sampIdx[i] = sampIdx[bestJ];
+          sampIdx[bestJ] = tmp;
+        }
+        const maxv = sampProbs[sampIdx[0]];
+        let sum = 0.0;
+        for (let i = 0; i < k; i++) {
+          sampProbs[sampIdx[i]] = Math.exp(sampProbs[sampIdx[i]] - maxv);
+          sum += sampProbs[sampIdx[i]];
+        }
+        let keep = k, subSum = sum;
+        if (topP > 0.0 && topP < 1.0) {
+          let cum = 0.0;
+          subSum = 0.0;
+          keep = 0;
+          for (let i = 0; i < k; i++) {
+            const w = sampProbs[sampIdx[i]];
+            cum += w / sum;
+            subSum += w;
+            keep++;
+            if (cum >= topP) break;
+          }
+          if (keep < 1) { keep = 1; subSum = sampProbs[sampIdx[0]]; }
+        }
+        const r = randUniform() * subSum;
+        let cdf = 0.0;
+        for (let i = 0; i < keep; i++) {
+          cdf += sampProbs[sampIdx[i]];
+          if (r <= cdf) return sampIdx[i];
+        }
+        return sampIdx[0];
+      }
+
+      function pushHist(tid) {
+        if (hist.length < 64) hist.push(tid);
+        else { hist.shift(); hist.push(tid); }
+      }
+
+      function feedToken(tid) {
+        if (pos >= model.seq - 1) pos = 0;
+        stepKV(model, act, tid, pos);
+        pushHist(tid);
+        pos++;
+      }
+
+      function feedStr(str) {
+        const ids = bpeEncode(tok, str);
+        const limit = Math.min(ids.length, model.seq - 1);
+        for (let i = 0; i < limit; i++) feedToken(ids[i]);
+      }
+
+      function feedChat(prompt, maxToks, remember) {
+        const budget = model.seq - 1 - maxToks;
+        const wrap = (text) => bpeEncode(tok, text);
+        const system = sysPrompt ? wrap('System: ' + sysPrompt + '\\n').slice(0, Math.floor(budget / 4)) : [];
+        const role = wrap('User: ');
+        const reply = wrap('\\nGod:');
+        const user = wrap(prompt).slice(0, Math.max(0, budget - system.length - role.length - reply.length));
+        const current = role.concat(user, reply).slice(0, budget - system.length);
+        let room = budget - system.length - current.length;
+        let start = remember ? chatTurns.length : 0;
+        while (start > 0 && chatTurns[start - 1].length <= room) {
+          room -= chatTurns[--start].length;
+        }
+        const kept = remember ? chatTurns.slice(start) : [];
+        for (const id of system) feedToken(id);
+        for (const turn of kept) for (const id of turn) feedToken(id);
+        for (const id of current) feedToken(id);
+        return { kept, current };
+      }
+
+      function runStream(prompt, maxToks, useChat, remember = false) {
+        stopped = false;
+        const t0 = performance.now();
+        let context;
+        let answer = '';
+        const emit = text => {
+          if (remember) answer += text;
+          self.postMessage({ type: 'token', text });
+        };
+        if (useChat) {
+          pos = 0;
+          hist = [];
+          maxToks = Math.min(maxToks, Math.max(0, model.seq - 16));
+          context = feedChat(prompt, maxToks, remember);
+        } else {
+          feedStr(prompt);
+        }
+
+        const stops = ['<|end|>', '\\nUser:', '\\nSystem:'];
+        let pending = '';
+        let gen = 0;
+
+        for (let g = 0; g < maxToks; g++) {
+          if (stopped) break;
+          const nxt = sampleLogits(model, act, 0.55, 20, 0.88, 1.12);
+          const piece = tok.tokStr[nxt] || '';
+          pending += piece;
+
+          if (useChat) {
+            let cutIdx = -1;
+            for (const st of stops) {
+              const idx = pending.indexOf(st);
+              if (idx !== -1 && (cutIdx === -1 || idx < cutIdx)) cutIdx = idx;
+            }
+            if (cutIdx !== -1) {
+              if (cutIdx > 0) emit(pending.slice(0, cutIdx));
+              pending = '';
+              break;
+            }
+            if (pending.length > 10) {
+              const flushLen = pending.length - 10;
+              emit(pending.slice(0, flushLen));
+              pending = pending.slice(flushLen);
+            }
+          } else {
+            self.postMessage({ type: 'token', text: piece });
+          }
+
+          gen++;
+          if (pos >= model.seq - 1) break;
+          stepKV(model, act, nxt, pos);
+          pushHist(nxt);
+          pos++;
+        }
+
+        if (useChat && pending.length > 0) {
+          let clean = pending;
+          for (const st of stops) {
+            const idx = clean.indexOf(st);
+            if (idx !== -1) clean = clean.slice(0, idx);
+          }
+          if (clean) emit(clean);
+        }
+
+        if (remember && context) {
+          const completed = context.current.concat(bpeEncode(tok, answer + '<|end|>\\n'));
+          chatTurns = context.kept.concat([completed]);
+        }
+
+        const dt = Math.max((performance.now() - t0) / 1000, 0.0001);
+        totalToks += gen;
+        totalDt += dt;
+        self.postMessage({ type: 'done', gen, dt, tps: gen / dt, pos });
+      }
+
+      function runStandalone(prompt, maxToks, useChat) {
+        const savedAct = act, savedPos = pos, savedHist = hist;
+        act = allocInfer(model);
+        pos = 0;
+        hist = [];
+        try {
+          runStream(prompt, maxToks, useChat);
+        } finally {
+          act = savedAct;
+          pos = savedPos;
+          hist = savedHist;
+        }
+      }
+
+      /* Training Kernel */
+      function allocTrainModel(seqLen) {
+        const vocab = 1024, layers = 7, dim = 128, qHeads = 4, kvHeads = 2;
+        const headDim = 32, kvDim = 64, mlpHid = 384;
+        const { cosBuf: ropeCos, sinBuf: ropeSin } = ropeInit(seqLen, headDim, 10000.0, 128);
+        const l = [];
+        for (let i = 0; i < layers; i++) {
+          l.push({
+            rmsAtt: new Float64Array(dim), wq: new Float64Array(dim * dim),
+            wk: new Float64Array(kvDim * dim), wv: new Float64Array(kvDim * dim),
+            wo: new Float64Array(dim * dim), qNorm: new Float64Array(headDim),
+            kNorm: new Float64Array(headDim), rmsFfn: new Float64Array(dim),
+            wGate: new Float64Array(mlpHid * dim), wUp: new Float64Array(mlpHid * dim),
+            wDown: new Float64Array(dim * mlpHid),
+          });
+        }
+        return {
+          vocab, layers, dim, qHeads, kvHeads, headDim, kvDim, mlpHid, seq: seqLen,
+          tokEmb: new Float64Array(vocab * dim), rmsFinal: new Float64Array(dim),
+          ropeCos, ropeSin, l,
+        };
+      }
+
+      function zeroTrainModel(m) {
+        m.tokEmb.fill(0); m.rmsFinal.fill(0);
+        for (let i = 0; i < m.layers; i++) {
+          const ly = m.l[i];
+          ly.rmsAtt.fill(0); ly.wq.fill(0); ly.wk.fill(0); ly.wv.fill(0); ly.wo.fill(0);
+          ly.qNorm.fill(0); ly.kNorm.fill(0); ly.rmsFfn.fill(0);
+          ly.wGate.fill(0); ly.wUp.fill(0); ly.wDown.fill(0);
+        }
+      }
+
+      function loadTrainModelFromBuf(buf, seqLen) {
+        const m = allocTrainModel(seqLen);
+        const dv = new DataView(buf);
+        const vocab = Number(dv.getBigInt64(8, true));
+        const layers = Number(dv.getBigInt64(16, true));
+        const dim = Number(dv.getBigInt64(24, true));
+        const f64 = new Float64Array(buf, 56);
+        let p = 0;
+        m.tokEmb.set(f64.subarray(p, p + vocab * dim)); p += vocab * dim;
+        const perLayer = dim + dim * dim + m.kvDim * dim * 2 + dim * dim + m.headDim * 2 + dim + m.mlpHid * dim * 2 + dim * m.mlpHid;
+        const expectedBase = 56 + (vocab * dim + dim + layers * perLayer) * 8;
+        if (buf.byteLength >= expectedBase + (dim * 64 + 1) * 8) p += dim * 64 + 1;
+        m.rmsFinal.set(f64.subarray(p, p + dim)); p += dim;
+        for (let i = 0; i < layers; i++) {
+          const ly = m.l[i];
+          ly.rmsAtt.set(f64.subarray(p, p + dim)); p += dim;
+          ly.wq.set(f64.subarray(p, p + dim * dim)); p += dim * dim;
+          ly.wk.set(f64.subarray(p, p + m.kvDim * dim)); p += m.kvDim * dim;
+          ly.wv.set(f64.subarray(p, p + m.kvDim * dim)); p += m.kvDim * dim;
+          ly.wo.set(f64.subarray(p, p + dim * dim)); p += dim * dim;
+          ly.qNorm.set(f64.subarray(p, p + m.headDim)); p += m.headDim;
+          ly.kNorm.set(f64.subarray(p, p + m.headDim)); p += m.headDim;
+          ly.rmsFfn.set(f64.subarray(p, p + dim)); p += dim;
+          ly.wGate.set(f64.subarray(p, p + m.mlpHid * dim)); p += m.mlpHid * dim;
+          ly.wUp.set(f64.subarray(p, p + m.mlpHid * dim)); p += m.mlpHid * dim;
+          ly.wDown.set(f64.subarray(p, p + dim * m.mlpHid)); p += dim * m.mlpHid;
+        }
+        return m;
+      }
+
+      function initRandomTrainWeights(m) {
+        const sD = 1.0 / Math.sqrt(m.dim), sH = 1.0 / Math.sqrt(m.mlpHid);
+        for (let i = 0; i < m.tokEmb.length; i++) m.tokEmb[i] = randNormal() * 0.02;
+        m.rmsFinal.fill(1.0);
+        for (let i = 0; i < m.layers; i++) {
+          const ly = m.l[i];
+          ly.rmsAtt.fill(1.0); ly.qNorm.fill(1.0); ly.kNorm.fill(1.0); ly.rmsFfn.fill(1.0);
+          for (let j = 0; j < ly.wq.length; j++) ly.wq[j] = randNormal() * sD;
+          for (let j = 0; j < ly.wk.length; j++) ly.wk[j] = randNormal() * sD;
+          for (let j = 0; j < ly.wv.length; j++) ly.wv[j] = randNormal() * sD;
+          for (let j = 0; j < ly.wo.length; j++) ly.wo[j] = randNormal() * sD * 0.5;
+          for (let j = 0; j < ly.wGate.length; j++) ly.wGate[j] = randNormal() * sD;
+          for (let j = 0; j < ly.wUp.length; j++) ly.wUp[j] = randNormal() * sD;
+          for (let j = 0; j < ly.wDown.length; j++) ly.wDown[j] = randNormal() * sH * 0.5;
+        }
+      }
+
+      function saveTrainModelToBuf(m) {
+        const perLayer = m.dim + m.dim * m.dim + m.kvDim * m.dim * 2 + m.dim * m.dim + m.headDim * 2 + m.dim + m.mlpHid * m.dim * 2 + m.dim * m.mlpHid;
+        const sz = 56 + (m.vocab * m.dim + m.dim + m.layers * perLayer) * 8;
+        const buf = new ArrayBuffer(sz);
+        const dv = new DataView(buf);
+        dv.setBigInt64(0, 0x484A494C45n, true);
+        dv.setBigInt64(8, BigInt(m.vocab), true);
+        dv.setBigInt64(16, BigInt(m.layers), true);
+        dv.setBigInt64(24, BigInt(m.dim), true);
+        dv.setBigInt64(32, BigInt(m.qHeads), true);
+        dv.setBigInt64(40, BigInt(m.kvHeads), true);
+        dv.setBigInt64(48, BigInt(m.mlpHid), true);
+        const f64 = new Float64Array(buf, 56);
+        let p = 0;
+        f64.set(m.tokEmb, p); p += m.tokEmb.length;
+        f64.set(m.rmsFinal, p); p += m.rmsFinal.length;
+        for (let i = 0; i < m.layers; i++) {
+          const ly = m.l[i];
+          f64.set(ly.rmsAtt, p); p += ly.rmsAtt.length;
+          f64.set(ly.wq, p); p += ly.wq.length;
+          f64.set(ly.wk, p); p += ly.wk.length;
+          f64.set(ly.wv, p); p += ly.wv.length;
+          f64.set(ly.wo, p); p += ly.wo.length;
+          f64.set(ly.qNorm, p); p += ly.qNorm.length;
+          f64.set(ly.kNorm, p); p += ly.kNorm.length;
+          f64.set(ly.rmsFfn, p); p += ly.rmsFfn.length;
+          f64.set(ly.wGate, p); p += ly.wGate.length;
+          f64.set(ly.wUp, p); p += ly.wUp.length;
+          f64.set(ly.wDown, p); p += ly.wDown.length;
+        }
+        return buf;
+      }
+
+      function allocTrainAct(m, S) {
+        return {
+          x: new Float64Array(S * m.dim), xb: new Float64Array(S * m.dim), xb2: new Float64Array(S * m.dim),
+          att: new Float64Array(S), mlpOut: new Float64Array(S * m.dim), logits: new Float64Array(S * m.vocab),
+          dx: new Float64Array(S * m.dim), dxb: new Float64Array(S * m.dim), dq: new Float64Array(S * m.dim),
+          dk: new Float64Array(S * m.kvDim), dv: new Float64Array(S * m.kvDim),
+          dgate: new Float64Array(S * m.mlpHid), dup: new Float64Array(S * m.mlpHid),
+          dswiglu: new Float64Array(S * m.mlpHid), dlogits: new Float64Array(S * m.vocab),
+          dp: new Float64Array(S), finalIn: new Float64Array(S * m.dim),
+          lx: Array.from({ length: m.layers }, () => new Float64Array(S * m.dim)),
+          lxbAtt: Array.from({ length: m.layers }, () => new Float64Array(S * m.dim)),
+          lqPre: Array.from({ length: m.layers }, () => new Float64Array(S * m.dim)),
+          lkPre: Array.from({ length: m.layers }, () => new Float64Array(S * m.kvDim)),
+          lq: Array.from({ length: m.layers }, () => new Float64Array(S * m.dim)),
+          lk: Array.from({ length: m.layers }, () => new Float64Array(S * m.kvDim)),
+          lv: Array.from({ length: m.layers }, () => new Float64Array(S * m.kvDim)),
+          lAttOut: Array.from({ length: m.layers }, () => new Float64Array(S * m.dim)),
+          lxMid: Array.from({ length: m.layers }, () => new Float64Array(S * m.dim)),
+          lxbFfn: Array.from({ length: m.layers }, () => new Float64Array(S * m.dim)),
+          lgate: Array.from({ length: m.layers }, () => new Float64Array(S * m.mlpHid)),
+          lup: Array.from({ length: m.layers }, () => new Float64Array(S * m.mlpHid)),
+          lswiglu: Array.from({ length: m.layers }, () => new Float64Array(S * m.mlpHid)),
+        };
+      }
+
+      function trainLinearFwd(y, x, w, T, inD, outD) {
+        for (let t = 0; t < T; t++) {
+          const xt = t * inD, yt = t * outD;
+          for (let o = 0; o < outD; o++) {
+            const wo = o * inD;
+            let acc = 0.0;
+            for (let i = 0; i < inD; i++) acc += x[xt + i] * w[wo + i];
+            y[yt + o] = acc;
+          }
+        }
+      }
+
+      function trainLinearBwd(dx, dw, dy, x, w, T, inD, outD) {
+        for (let t = 0; t < T; t++) {
+          const xt = t * inD, dyt = t * outD, dxt = t * inD;
+          for (let o = 0; o < outD; o++) {
+            const g = dy[dyt + o], wo = o * inD;
+            for (let i = 0; i < inD; i++) {
+              dx[dxt + i] += g * w[wo + i];
+              dw[wo + i] += g * x[xt + i];
+            }
+          }
+        }
+      }
+
+      function rmsNormBwd(dx, dw, dy, x, w, T, d) {
+        for (let t = 0; t < T; t++) {
+          const xt = t * d;
+          let ss = 0.0;
+          for (let i = 0; i < d; i++) ss += x[xt + i] * x[xt + i];
+          const inv = 1.0 / Math.sqrt(ss / d + 1e-6);
+          const inv3 = (inv * inv * inv) / d;
+          let dot = 0.0;
+          for (let i = 0; i < d; i++) {
+            dot += dy[xt + i] * w[i] * x[xt + i];
+            dw[i] += dy[xt + i] * x[xt + i] * inv;
+          }
+          for (let i = 0; i < d; i++) dx[xt + i] += dy[xt + i] * w[i] * inv - x[xt + i] * dot * inv3;
+        }
+      }
+
+      function ropeApplySeq(x, cosBuf, sinBuf, T, heads, headDim, dir) {
+        const half = headDim >> 1;
+        for (let t = 0; t < T; t++) {
+          const cBase = t * half;
+          for (let h = 0; h < heads; h++) {
+            const xh = (t * heads + h) * headDim;
+            for (let i = 0; i < half; i++) {
+              const x0 = x[xh + i], x1 = x[xh + i + half];
+              const c = cosBuf[cBase + i], s = sinBuf[cBase + i];
+              if (dir > 0) { x[xh + i] = x0 * c - x1 * s; x[xh + i + half] = x0 * s + x1 * c; }
+              else { x[xh + i] = x0 * c + x1 * s; x[xh + i + half] = -x0 * s + x1 * c; }
+            }
+          }
+        }
+      }
+
+      function sigmoid(x) {
+        return x >= 0.0 ? 1.0 / (1.0 + Math.exp(-x)) : Math.exp(x) / (1.0 + Math.exp(x));
+      }
+
+      function elijahTrainFwdBwd(m, grad, a, toks, tgts, T) {
+        const D = m.dim, HD = m.headDim, QH = m.qHeads, KVH = m.kvHeads;
+        const G = QH / KVH, MH = m.mlpHid, V = m.vocab;
+        const scale = 1.0 / Math.sqrt(HD);
+        for (let t = 0; t < T; t++) a.x.set(m.tokEmb.subarray(toks[t] * D, toks[t] * D + D), t * D);
+
+        for (let l = 0; l < m.layers; l++) {
+          const ly = m.l[l];
+          a.lx[l].set(a.x.subarray(0, T * D));
+          rmsNormFwd(a.lxbAtt[l], 0, a.x, 0, ly.rmsAtt, T, D);
+          trainLinearFwd(a.lqPre[l], a.lxbAtt[l], ly.wq, T, D, D);
+          trainLinearFwd(a.lkPre[l], a.lxbAtt[l], ly.wk, T, D, m.kvDim);
+          trainLinearFwd(a.lv[l], a.lxbAtt[l], ly.wv, T, D, m.kvDim);
+          rmsNormFwd(a.lq[l], 0, a.lqPre[l], 0, ly.qNorm, T * QH, HD);
+          rmsNormFwd(a.lk[l], 0, a.lkPre[l], 0, ly.kNorm, T * KVH, HD);
+          ropeApplySeq(a.lq[l], m.ropeCos, m.ropeSin, T, QH, HD, 1);
+          ropeApplySeq(a.lk[l], m.ropeCos, m.ropeSin, T, KVH, HD, 1);
+
+          const probs = a.att;
+          for (let t = 0; t < T; t++) {
+            for (let h = 0; h < QH; h++) {
+              const kvh = Math.trunc(h / G), qh = (t * QH + h) * HD;
+              let maxv = -1e9;
+              for (let s = 0; s <= t; s++) {
+                const kh = (s * KVH + kvh) * HD;
+                let dot = 0.0;
+                for (let i = 0; i < HD; i++) dot += a.lq[l][qh + i] * a.lk[l][kh + i];
+                dot *= scale; probs[s] = dot; if (dot > maxv) maxv = dot;
+              }
+              let sum = 0.0;
+              for (let s = 0; s <= t; s++) { const e = Math.exp(probs[s] - maxv); probs[s] = e; sum += e; }
+              const invs = 1.0 / sum;
+              for (let s = 0; s <= t; s++) probs[s] *= invs;
+              const oh = (t * QH + h) * HD;
+              a.lAttOut[l].fill(0.0, oh, oh + HD);
+              for (let s = 0; s <= t; s++) {
+                const p = probs[s], vh = (s * KVH + kvh) * HD;
+                for (let i = 0; i < HD; i++) a.lAttOut[l][oh + i] += p * a.lv[l][vh + i];
+              }
+            }
+          }
+
+          trainLinearFwd(a.xb2, a.lAttOut[l], ly.wo, T, D, D);
+          for (let i = 0; i < T * D; i++) a.x[i] += a.xb2[i];
+          a.lxMid[l].set(a.x.subarray(0, T * D));
+          rmsNormFwd(a.lxbFfn[l], 0, a.x, 0, ly.rmsFfn, T, D);
+          trainLinearFwd(a.lgate[l], a.lxbFfn[l], ly.wGate, T, D, MH);
+          trainLinearFwd(a.lup[l], a.lxbFfn[l], ly.wUp, T, D, MH);
+          for (let i = 0; i < T * MH; i++) {
+            const g = a.lgate[l][i];
+            a.lswiglu[l][i] = g * sigmoid(g) * a.lup[l][i];
+          }
+          trainLinearFwd(a.mlpOut, a.lswiglu[l], ly.wDown, T, MH, D);
+          for (let i = 0; i < T * D; i++) a.x[i] += a.mlpOut[i];
+        }
+
+        a.finalIn.set(a.x.subarray(0, T * D));
+        rmsNormFwd(a.xb, 0, a.finalIn, 0, m.rmsFinal, T, D);
+        trainLinearFwd(a.logits, a.xb, m.tokEmb, T, D, V);
+
+        let loss = 0.0;
+        const invT = 1.0 / T;
+        for (let t = 0; t < T; t++) {
+          const lt = t * V;
+          let maxv = -1e9;
+          for (let i = 0; i < V; i++) if (a.logits[lt + i] > maxv) maxv = a.logits[lt + i];
+          let sum = 0.0;
+          for (let i = 0; i < V; i++) { const e = Math.exp(a.logits[lt + i] - maxv); a.dlogits[lt + i] = e; sum += e; }
+          const invs = 1.0 / sum, tgt = tgts[t];
+          let ptgt = a.dlogits[lt + tgt] * invs;
+          if (ptgt < 1e-12) ptgt = 1e-12;
+          loss -= Math.log(ptgt);
+          for (let i = 0; i < V; i++) a.dlogits[lt + i] = a.dlogits[lt + i] * invs * invT;
+          a.dlogits[lt + tgt] -= invT;
+        }
+        loss *= invT;
+
+        a.dx.fill(0, 0, T * D); a.dxb.fill(0, 0, T * D);
+        trainLinearBwd(a.dxb, grad.tokEmb, a.dlogits, a.xb, m.tokEmb, T, D, V);
+        rmsNormBwd(a.dx, grad.rmsFinal, a.dxb, a.finalIn, m.rmsFinal, T, D);
+
+        for (let l = m.layers - 1; l >= 0; l--) {
+          const ly = m.l[l], gly = grad.l[l];
+          a.dswiglu.fill(0, 0, T * MH);
+          trainLinearBwd(a.dswiglu, gly.wDown, a.dx, a.lswiglu[l], ly.wDown, T, MH, D);
+          for (let i = 0; i < T * MH; i++) {
+            const g = a.lgate[l][i], sig = sigmoid(g), silu = g * sig, dsilu = sig + g * sig * (1.0 - sig), ds = a.dswiglu[i];
+            a.dup[i] = ds * silu; a.dgate[i] = ds * a.lup[l][i] * dsilu;
+          }
+          a.dxb.fill(0, 0, T * D);
+          trainLinearBwd(a.dxb, gly.wGate, a.dgate, a.lxbFfn[l], ly.wGate, T, D, MH);
+          trainLinearBwd(a.dxb, gly.wUp, a.dup, a.lxbFfn[l], ly.wUp, T, D, MH);
+          rmsNormBwd(a.dx, gly.rmsFfn, a.dxb, a.lxMid[l], ly.rmsFfn, T, D);
+
+          a.dxb.fill(0, 0, T * D);
+          trainLinearBwd(a.dxb, gly.wo, a.dx, a.lAttOut[l], ly.wo, T, D, D);
+          a.dq.fill(0, 0, T * D); a.dk.fill(0, 0, T * m.kvDim); a.dv.fill(0, 0, T * m.kvDim);
+
+          const probs = a.att, dp = a.dp;
+          for (let h = 0; h < QH; h++) {
+            const kvh = Math.trunc(h / G);
+            for (let t = 0; t < T; t++) {
+              const doh = (t * QH + h) * HD, qh = (t * QH + h) * HD;
+              let maxv = -1e9;
+              for (let s = 0; s <= t; s++) {
+                const kh = (s * KVH + kvh) * HD;
+                let dot = 0.0;
+                for (let i = 0; i < HD; i++) dot += a.lq[l][qh + i] * a.lk[l][kh + i];
+                dot *= scale; probs[s] = dot; if (dot > maxv) maxv = dot;
+              }
+              let sum = 0.0;
+              for (let s = 0; s <= t; s++) { const e = Math.exp(probs[s] - maxv); probs[s] = e; sum += e; }
+              const invs = 1.0 / sum;
+              for (let s = 0; s <= t; s++) probs[s] *= invs;
+              let dotP = 0.0;
+              for (let s = 0; s <= t; s++) {
+                const p = probs[s], vh = (s * KVH + kvh) * HD;
+                let d = 0.0;
+                for (let i = 0; i < HD; i++) { d += a.dxb[doh + i] * a.lv[l][vh + i]; a.dv[vh + i] += p * a.dxb[doh + i]; }
+                dp[s] = d; dotP += p * d;
+              }
+              for (let s = 0; s <= t; s++) {
+                const dscore = probs[s] * (dp[s] - dotP) * scale, kh = (s * KVH + kvh) * HD;
+                for (let i = 0; i < HD; i++) { a.dq[qh + i] += dscore * a.lk[l][kh + i]; a.dk[kh + i] += dscore * a.lq[l][qh + i]; }
+              }
+            }
+          }
+
+          ropeApplySeq(a.dq, m.ropeCos, m.ropeSin, T, QH, HD, -1);
+          ropeApplySeq(a.dk, m.ropeCos, m.ropeSin, T, KVH, HD, -1);
+          a.xb.fill(0, 0, T * D); a.xb2.fill(0, 0, T * m.kvDim);
+          rmsNormBwd(a.xb, gly.qNorm, a.dq, a.lqPre[l], ly.qNorm, T * QH, HD);
+          rmsNormBwd(a.xb2, gly.kNorm, a.dk, a.lkPre[l], ly.kNorm, T * KVH, HD);
+
+          a.dxb.fill(0, 0, T * D);
+          trainLinearBwd(a.dxb, gly.wq, a.xb, a.lxbAtt[l], ly.wq, T, D, D);
+          trainLinearBwd(a.dxb, gly.wk, a.xb2, a.lxbAtt[l], ly.wk, T, D, m.kvDim);
+          trainLinearBwd(a.dxb, gly.wv, a.dv, a.lxbAtt[l], ly.wv, T, D, m.kvDim);
+          rmsNormBwd(a.dx, gly.rmsAtt, a.dxb, a.lx[l], ly.rmsAtt, T, D);
+        }
+
+        for (let t = 0; t < T; t++) {
+          const demb = toks[t] * D, dxt = t * D;
+          for (let i = 0; i < D; i++) grad.tokEmb[demb + i] += a.dx[dxt + i];
+        }
+        return loss;
+      }
+
+      function newtonSchulz(g, rows, cols, steps) {
+        const aC = 3.4445, bC = -4.7750, cC = 2.0315, n = rows * cols;
+        const trans = rows > cols, r = trans ? cols : rows, kDim = trans ? rows : cols;
+        const x = new Float64Array(n);
+        let norm2 = 0.0;
+        for (let i = 0; i < n; i++) norm2 += g[i] * g[i];
+        const inv = 1.0 / (Math.sqrt(norm2) + 1e-7);
+        if (!trans) for (let i = 0; i < n; i++) x[i] = g[i] * inv;
+        else for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) x[j * rows + i] = g[i * cols + j] * inv;
+        const aMat = new Float64Array(r * r), aaMat = new Float64Array(r * r), bMat = new Float64Array(r * r), bx = new Float64Array(n);
+        for (let s = 0; s < steps; s++) {
+          for (let i = 0; i < r; i++) for (let j = i; j < r; j++) {
+            let acc = 0.0;
+            for (let k = 0; k < kDim; k++) acc += x[i * kDim + k] * x[j * kDim + k];
+            aMat[i * r + j] = acc; aMat[j * r + i] = acc;
+          }
+          aaMat.fill(0);
+          for (let i = 0; i < r; i++) for (let k = 0; k < r; k++) {
+            const aik = aMat[i * r + k];
+            for (let j = 0; j < r; j++) aaMat[i * r + j] += aik * aMat[k * r + j];
+          }
+          for (let i = 0; i < r * r; i++) bMat[i] = bC * aMat[i] + cC * aaMat[i];
+          bx.fill(0);
+          for (let i = 0; i < r; i++) for (let k = 0; k < r; k++) {
+            const bik = bMat[i * r + k];
+            for (let j = 0; j < kDim; j++) bx[i * kDim + j] += bik * x[k * kDim + j];
+          }
+          for (let i = 0; i < n; i++) x[i] = aC * x[i] + bx[i];
+        }
+        if (!trans) return x;
+        const out = new Float64Array(n);
+        for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) out[i * cols + j] = x[j * rows + i];
+        return out;
+      }
+
+      function terryUpdateMatrix(p, g, m, rows, cols, lr, effRms, effNs, t) {
+        const n = rows * cols, bb = 0.95, wd = 0.01, d = new Float64Array(n);
+        for (let i = 0; i < n; i++) {
+          m[i] = bb * m[i] + (1.0 - bb) * g[i];
+          d[i] = (t >= 1.0 ? bb : bb * t) * m[i] + g[i];
+        }
+        const upd = newtonSchulz(d, rows, cols, effNs);
+        let ss = 0.0;
+        for (let i = 0; i < n; i++) ss += upd[i] * upd[i];
+        const s = effRms / (Math.sqrt(ss / n) + 1e-12), decay = 1.0 - lr * wd;
+        for (let i = 0; i < n; i++) p[i] = p[i] * decay - lr * (upd[i] * s);
+      }
+
+      function terryUpdateTable(p, g, m, lr, effRms) {
+        const bb = 0.95;
+        for (let i = 0; i < p.length; i++) {
+          m[i] = bb * m[i] + (1.0 - bb) * g[i];
+          const sgn = m[i] > 0.0 ? 1.0 : (m[i] < 0.0 ? -1.0 : 0.0);
+          p[i] -= lr * sgn * effRms;
+        }
+      }
+
+      function cosineLr(step, total, peak, floor, warmup) {
+        if (warmup > 0 && step < warmup) return peak * (step + 1) / warmup;
+        const denom = Math.max(1, total - warmup);
+        const t = Math.min(1.0, Math.max(0.0, (step - warmup) / denom));
+        return floor + 0.5 * (peak - floor) * (1.0 + Math.cos(Math.PI * t));
+      }
+
+      function scaleGrad(grad, invB) {
+        for (let i = 0; i < grad.tokEmb.length; i++) grad.tokEmb[i] *= invB;
+        for (let i = 0; i < grad.rmsFinal.length; i++) grad.rmsFinal[i] *= invB;
+        for (let l = 0; l < grad.layers; l++) {
+          const ly = grad.l[l];
+          for (const k of ['rmsAtt','wq','wk','wv','wo','qNorm','kNorm','rmsFfn','wGate','wUp','wDown']) {
+            const arr = ly[k];
+            for (let i = 0; i < arr.length; i++) arr[i] *= invB;
+          }
+        }
+      }
+
+      function runTraining(cfg) {
+        trainStopped = false;
+        const seqLen = Math.min(128, Math.max(16, cfg.seq || 64));
+        const steps = Math.max(1, cfg.steps || 15);
+        const batch = Math.max(1, cfg.batch || 2);
+        const peakLr = cfg.lr || 0.003;
+        const warmup = Math.max(2, Math.floor(steps / 10));
+
+        let m;
+        if (cfg.init === 'resume' && rawModelBuf) m = loadTrainModelFromBuf(rawModelBuf, seqLen);
+        else { m = allocTrainModel(seqLen); initRandomTrainWeights(m); }
+        const grad = allocTrainModel(seqLen), mom = allocTrainModel(seqLen), tAct = allocTrainAct(m, seqLen);
+
+        let samples = [], corpusToks = null;
+        if (cfg.mode === 'sft') {
+          for (const txt of cfg.pairs) {
+            const ids = bpeEncode(tok, txt);
+            if (ids.length >= 2) {
+              const cut = ids.slice(0, seqLen + 1);
+              samples.push({ toks: cut.slice(0, -1), tgts: cut.slice(1) });
+            }
+          }
+          if (samples.length === 0) { self.postMessage({ type: 'train_error', message: 'No valid SFT samples.' }); return; }
+        } else {
+          corpusToks = bpeEncode(tok, cfg.rawText);
+          if (corpusToks.length <= seqLen + 2) { self.postMessage({ type: 'train_error', message: 'Corpus too short.' }); return; }
+        }
+
+        self.postMessage({
+          type: 'train_started',
+          info: cfg.mode === 'sft' ? 'ElijahSft(' + steps + ', ' + batch + ', ' + peakLr + ')' : 'ElijahTrain(' + steps + ', ' + batch + ', ' + peakLr + ')',
+        });
+
+        const t0 = performance.now();
+        let totalTrainToks = 0;
+        for (let step = 0; step < steps; step++) {
+          if (trainStopped) break;
+          zeroTrainModel(grad);
+          let lossSum = 0.0;
+          for (let b = 0; b < batch; b++) {
+            if (cfg.mode === 'sft') {
+              const s = samples[Math.floor(randUniform() * samples.length)];
+              lossSum += elijahTrainFwdBwd(m, grad, tAct, s.toks, s.tgts, s.toks.length);
+              totalTrainToks += s.toks.length;
+            } else {
+              const maxStart = corpusToks.length - seqLen - 1;
+              const st = Math.floor(randUniform() * maxStart);
+              lossSum += elijahTrainFwdBwd(m, grad, tAct, corpusToks.slice(st, st + seqLen), corpusToks.slice(st + 1, st + 1 + seqLen), seqLen);
+              totalTrainToks += seqLen;
+            }
+          }
+          scaleGrad(grad, 1.0 / batch);
+          const lr = cosineLr(step, steps, peakLr, peakLr * 0.1, warmup);
+          const tProg = Math.min(1.0, (step + 1) / warmup);
+          const effRms = 0.2 * (0.2 + 0.8 * tProg);
+          const effNs = Math.max(2, Math.round(5 * tProg));
+
+          terryUpdateTable(m.tokEmb, grad.tokEmb, mom.tokEmb, lr, effRms);
+          terryUpdateTable(m.rmsFinal, grad.rmsFinal, mom.rmsFinal, lr, effRms);
+          for (let l = 0; l < m.layers; l++) {
+            const ly = m.l[l], gly = grad.l[l], mly = mom.l[l];
+            terryUpdateTable(ly.rmsAtt, gly.rmsAtt, mly.rmsAtt, lr, effRms);
+            terryUpdateMatrix(ly.wq, gly.wq, mly.wq, m.dim, m.dim, lr, effRms, effNs, tProg);
+            terryUpdateMatrix(ly.wk, gly.wk, mly.wk, m.kvDim, m.dim, lr, effRms, effNs, tProg);
+            terryUpdateMatrix(ly.wv, gly.wv, mly.wv, m.kvDim, m.dim, lr, effRms, effNs, tProg);
+            terryUpdateMatrix(ly.wo, gly.wo, mly.wo, m.dim, m.dim, lr, effRms, effNs, tProg);
+            terryUpdateTable(ly.qNorm, gly.qNorm, mly.qNorm, lr, effRms);
+            terryUpdateTable(ly.kNorm, gly.kNorm, mly.kNorm, lr, effRms);
+            terryUpdateTable(ly.rmsFfn, gly.rmsFfn, mly.rmsFfn, lr, effRms);
+            terryUpdateMatrix(ly.wGate, gly.wGate, mly.wGate, m.mlpHid, m.dim, lr, effRms, effNs, tProg);
+            terryUpdateMatrix(ly.wUp, gly.wUp, mly.wUp, m.mlpHid, m.dim, lr, effRms, effNs, tProg);
+            terryUpdateMatrix(ly.wDown, gly.wDown, mly.wDown, m.dim, m.mlpHid, lr, effRms, effNs, tProg);
+          }
+
+          const sec = Math.max(0.001, (performance.now() - t0) / 1000);
+          self.postMessage({ type: 'train_step', step: step + 1, steps, loss: lossSum / batch, lr, tps: totalTrainToks / sec, sec });
+        }
+
+        lastTrainedBuf = saveTrainModelToBuf(m);
+        rawModelBuf = lastTrainedBuf.slice(0);
+        model = loadModel(rawModelBuf);
+        act = allocInfer(model);
+        pos = 0; hist = []; chatTurns = [];
+        self.postMessage({ type: 'train_done', sec: (performance.now() - t0) / 1000 });
+      }
+
+      self.onmessage = (e) => {
+        const msg = e.data;
+        if (msg.type === 'init') {
+          try {
+            const t0 = performance.now();
+            tok = loadBpe(msg.bpeBuf);
+            rawModelBuf = msg.modelBuf;
+            model = loadModel(rawModelBuf);
+            act = allocInfer(model);
+            self.postMessage({ type: 'ready', dt: ((performance.now() - t0) / 1000).toFixed(2), seq: model.seq });
+          } catch (err) {
+            self.postMessage({ type: 'error', message: err.message || String(err) });
+          }
+        } else if (msg.type === 'stop') { stopped = true; }
+        else if (msg.type === 'stop_train') { trainStopped = true; }
+        else if (msg.type === 'reset') { pos = 0; hist = []; chatTurns = []; self.postMessage({ type: 'info', text: '[Conversation cleared]\\n' }); }
+        else if (msg.type === 'toggle_raw') { chatMode = !chatMode; pos = 0; hist = []; self.postMessage({ type: 'info', text: chatMode ? '[mode: System/User/God]\\n' : '[mode: raw]\\n' }); }
+        else if (msg.type === 'set_sys') { sysPrompt = msg.sys; pos = 0; hist = []; chatTurns = []; self.postMessage({ type: 'info', text: '[System set, conversation cleared]\\n' }); }
+        else if (msg.type === 'bench') {
+          self.postMessage({ type: 'prefix', cls: 'c-brown', text: '[bench 50 tokens]\\n' });
+          runStandalone('In the beginning ', 50, false);
+        } else if (msg.type === 'god') {
+          rngState = BigInt(Math.floor(performance.now() * 1000)) ^ 0x9E3779B97F4A7C15n;
+          self.postMessage({ type: 'prefix', cls: 'c-purple', text: 'Oracle>' });
+          runStandalone('Speak thy word unto me.', 80, true);
+        } else if (msg.type === 'infer') {
+          self.postMessage({ type: 'prefix', cls: 'c-purple', text: chatMode ? 'God>' : '' });
+          runStream(msg.prompt, 80, chatMode, chatMode);
+        } else if (msg.type === 'stats') {
+          const avg = totalDt > 0 ? (totalToks / totalDt).toFixed(1) : '0.0';
+          self.postMessage({ type: 'info', text: '[toks=' + totalToks + ' | avg=' + avg + ' tok/s | ctx=' + pos + '/2048]\\n' });
+        } else if (msg.type === 'train') { runTraining(msg.cfg); }
+        else if (msg.type === 'get_ckpt') {
+          if (lastTrainedBuf) {
+            const copy = lastTrainedBuf.slice(0);
+            self.postMessage({ type: 'ckpt_buf', buf: copy }, [copy]);
+          }
+        }
+      };
+    `;
+
+    const terminalEl = document.getElementById('terminal-screen');
+    const promptForm = document.getElementById('prompt-form');
+    const promptInput = document.getElementById('prompt-input');
+    const sendBtn = document.getElementById('send-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    const engineBadge = document.getElementById('engine-badge');
+    const hwLine = document.getElementById('hw-line');
+    const weightsFallback = document.getElementById('weights-fallback');
+
+    const datasetFile = document.getElementById('dataset-file');
+    const datasetText = document.getElementById('dataset-text');
+    const dsStatus = document.getElementById('ds-status');
+    const dropZone = document.getElementById('drop-zone');
+    const startTrainBtn = document.getElementById('start-train-btn');
+    const stopTrainBtn = document.getElementById('stop-train-btn');
+    const dlCkptBtn = document.getElementById('dl-ckpt-btn');
+    const trainBadge = document.getElementById('train-badge');
+    const trainLog = document.getElementById('train-log');
+    const trainStatusLine = document.getElementById('train-status-line');
+    const progressFill = document.getElementById('progress-fill');
+    const lossCanvas = document.getElementById('loss-canvas');
+
+    let worker = null, isReady = false, isBusy = false, activeSpan = null, lossHistory = [];
+
+    function updateHw() {
+      const cores = navigator.hardwareConcurrency || '?';
+      const mem = navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'Browser RAM';
+      hwLine.textContent = 'CPU: ' + cores + ' threads | RAM: ' + mem;
+    }
+
+    function appendLine(text, cls) {
+      const span = document.createElement('span');
+      if (cls) span.className = cls;
+      span.textContent = text;
+      terminalEl.appendChild(span);
+      terminalEl.scrollTop = terminalEl.scrollHeight;
+      return span;
+    }
+
+    function appendTrainLog(line) {
+      trainLog.textContent += '\n' + line;
+      trainLog.scrollTop = trainLog.scrollHeight;
+    }
+
+    function drawLossChart() {
+      const ctx = lossCanvas.getContext('2d');
+      const W = lossCanvas.width, H = lossCanvas.height;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#AAAAAA';
+      ctx.lineWidth = 1;
+      for (let g = 1; g < 4; g++) {
+        const y = Math.floor((H * g) / 4);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+      ctx.strokeStyle = '#0000AA';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, W - 2, H - 2);
+      if (lossHistory.length < 1) return;
+
+      let minL = Math.min(...lossHistory), maxL = Math.max(...lossHistory);
+      if (maxL - minL < 0.05) { minL -= 0.05; maxL += 0.05; }
+      ctx.strokeStyle = '#00AA00';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      lossHistory.forEach((v, i) => {
+        const x = lossHistory.length === 1 ? W / 2 : 12 + (i / (lossHistory.length - 1)) * (W - 24);
+        const y = H - 14 - ((v - minL) / (maxL - minL)) * (H - 28);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.fillStyle = '#0000AA';
+      ctx.font = '12px "TempleOS Bitmap", monospace';
+      ctx.fillText('max ' + maxL.toFixed(3), 6, 14);
+      ctx.fillText('min ' + minL.toFixed(3), 6, H - 5);
+    }
+
+    function setBusy(busy) {
+      isBusy = busy;
+      sendBtn.disabled = !isReady || busy;
+      stopBtn.disabled = !busy;
+      startTrainBtn.disabled = !isReady || busy;
+    }
+
+    function startWorker(bpeBuf, modelBuf) {
+      if (worker) worker.terminate();
+      const blob = new Blob([WORKER_SOURCE], { type: 'application/javascript' });
+      worker = new Worker(URL.createObjectURL(blob));
+      worker.onmessage = (e) => {
+        const msg = e.data;
+        if (msg.type === 'ready') {
+          isReady = true;
+          setBusy(false);
+          engineBadge.textContent = 'READY (' + msg.dt + 's)';
+          appendLine('ELIJAH (Q8 | SFT | ' + msg.seq + ' ctx | ' + msg.dt + 's)  /help\n\n', 'c-green');
+          weightsFallback.classList.remove('visible');
+        } else if (msg.type === 'prefix') {
+          appendLine(msg.text, msg.cls);
+          activeSpan = appendLine('', '');
+        } else if (msg.type === 'token') {
+          if (!activeSpan) activeSpan = appendLine('', '');
+          activeSpan.textContent += msg.text;
+          terminalEl.scrollTop = terminalEl.scrollHeight;
+        } else if (msg.type === 'done') {
+          activeSpan = null;
+          appendLine('\n[' + msg.dt.toFixed(2) + 's | ' + msg.tps.toFixed(1) + ' tok/s | ctx=' + msg.pos + '/2048]\n\n', 'c-blue');
+          setBusy(false);
+        } else if (msg.type === 'info') {
+          appendLine(msg.text, 'c-brown');
+          setBusy(false);
+        } else if (msg.type === 'error') {
+          appendLine('Error: ' + msg.message + '\n', 'c-red');
+          engineBadge.textContent = 'ERROR';
+          setBusy(false);
+        } else if (msg.type === 'train_started') {
+          lossHistory = [];
+          progressFill.style.width = '0%';
+          drawLossChart();
+          trainBadge.textContent = 'TRAINING';
+          stopTrainBtn.disabled = false;
+          appendTrainLog(msg.info);
+        } else if (msg.type === 'train_step') {
+          lossHistory.push(msg.loss);
+          progressFill.style.width = Math.round((msg.step / msg.steps) * 100) + '%';
+          drawLossChart();
+          trainStatusLine.textContent = 'Step ' + msg.step + '/' + msg.steps + ' | Loss ' + msg.loss.toFixed(4) + ' | ' + msg.tps.toFixed(0) + ' tok/s';
+          appendTrainLog('step ' + msg.step + '/' + msg.steps + ' | loss ' + msg.loss.toFixed(4) + ' | lr ' + msg.lr.toFixed(5) + ' | ' + msg.tps.toFixed(0) + ' tok/s');
+        } else if (msg.type === 'train_done') {
+          trainBadge.textContent = 'DONE';
+          stopTrainBtn.disabled = true;
+          dlCkptBtn.disabled = false;
+          setBusy(false);
+          appendTrainLog('Done in ' + msg.sec.toFixed(1) + 's. Weights hot-swapped into E:/holyllama.HC.');
+          appendLine('[Trained weights loaded into holyllama.HC.]\n\n', 'c-green');
+        } else if (msg.type === 'train_error') {
+          trainBadge.textContent = 'ERROR';
+          stopTrainBtn.disabled = true;
+          setBusy(false);
+          appendTrainLog('ERROR: ' + msg.message);
+        } else if (msg.type === 'ckpt_buf') {
+          const blobOut = new Blob([msg.buf], { type: 'application/octet-stream' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blobOut);
+          a.download = 'elijah_finetuned.bin';
+          a.click();
+        }
+      };
+      worker.postMessage({ type: 'init', bpeBuf, modelBuf }, [bpeBuf, modelBuf]);
+    }
+
+    async function fetchWithFallback(localUrl, remoteUrl) {
+      try { const r = await fetch(localUrl); if (r.ok) return await r.arrayBuffer(); } catch (_) {}
+      const r2 = await fetch(remoteUrl);
+      if (!r2.ok) throw new Error('HTTP ' + r2.status);
+      return await r2.arrayBuffer();
+    }
+
+    async function bootElijah() {
+      updateHw();
+      drawLossChart();
+      appendLine('TempleOS V5.03 Booting...\n', 'c-blue');
+      appendLine('Mount("E", ATAPI_0); Cd("E:/"); #include "holyllama.HC";\n', 'c-blue');
+      try {
+        const [bpeBuf, modelBuf] = await Promise.all([
+          fetchWithFallback('weights/elijah_bpe.bin', 'https://raw.githubusercontent.com/veriepicc/Elijah/main/weights/elijah_bpe.bin'),
+          fetchWithFallback('weights/elijah_sft_2048.bin', 'https://raw.githubusercontent.com/veriepicc/Elijah/main/weights/elijah_sft_2048.bin'),
+        ]);
+        startWorker(bpeBuf, modelBuf);
+      } catch (err) {
+        engineBadge.textContent = 'NEEDS WEIGHTS';
+        appendLine('Could not auto-fetch weights (' + err.message + '). Load them below.\n', 'c-red');
+        weightsFallback.classList.add('visible');
+      }
+    }
+
+    function runInput(rawText) {
+      const line = rawText.trim();
+      if (!line) return;
+      if (line === 'Cls;' || line === 'Cls') { terminalEl.textContent = ''; return; }
+      if (line === 'Dir;' || line === 'Dir') {
+        appendLine('Directory of E:/\n  src/       ELIJAH.HC  MATH.HC  BPE.HC  MODEL.HC  holyllama.HC\n  train/     TRAINMOD.HC  TERRY.HC  TRAIN.HC  SFT.HC\n  weights/   elijah_bpe.bin  elijah_sft_2048.bin\n  data/      BIBLE.TXT  QNA.TXT\n\n', 'c-blue');
+        return;
+      }
+      if (line === 'GodWord;' || line === 'GodWord') {
+        const words = ['Light', 'Spirit', 'Firmament', 'Wisdom', 'Mercy', 'Truth', 'Covenant', 'Shepherd', 'Grace', 'Genesis'];
+        appendLine('GodWord: ' + words[Math.floor(Math.random() * words.length)] + '\n\n', 'c-purple');
+        return;
+      }
+      if (!isReady || isBusy) return;
+      appendLine('User> ' + line + '\n', 'c-green');
+      if (line === '/help') { appendLine('/god   /bench   /raw   /stats   /reset   /sys <txt>   Dir;   GodWord;   Cls;\n\n', 'c-blue'); return; }
+      if (line === '/reset') { setBusy(true); worker.postMessage({ type: 'reset' }); return; }
+      if (line === '/raw') { setBusy(true); worker.postMessage({ type: 'toggle_raw' }); return; }
+      if (line === '/stats') { setBusy(true); worker.postMessage({ type: 'stats' }); return; }
+      if (line === '/bench') { setBusy(true); worker.postMessage({ type: 'bench' }); return; }
+      if (line === '/god') { setBusy(true); worker.postMessage({ type: 'god' }); return; }
+      if (line.startsWith('/sys ')) { setBusy(true); worker.postMessage({ type: 'set_sys', sys: line.slice(5) }); return; }
+      setBusy(true);
+      worker.postMessage({ type: 'infer', prompt: line });
+    }
+
+    function stripJsonc(text) {
+      let out = '', inStr = false, esc = false, lineCmt = false, blkCmt = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], n = text[i + 1];
+        if (lineCmt) { if (c === '\n') { lineCmt = false; out += c; } continue; }
+        if (blkCmt) { if (c === '*' && n === '/') { blkCmt = false; i++; } continue; }
+        if (inStr) {
+          out += c;
+          if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false;
+          continue;
+        }
+        if (c === '"') { inStr = true; out += c; continue; }
+        if (c === '/' && n === '/') { lineCmt = true; i++; continue; }
+        if (c === '/' && n === '*') { blkCmt = true; i++; continue; }
+        out += c;
+      }
+      return out.replace(/,\s*([\]}])/g, '$1');
+    }
+
+    function parseDataset(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return { pairs: [], rawText: '' };
+      if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        const parsed = JSON.parse(stripJsonc(trimmed));
+        const arr = Array.isArray(parsed) ? parsed : (parsed.data || parsed.examples || [parsed]);
+        const pairs = [];
+        for (const item of arr) {
+          if (typeof item === 'string') pairs.push(item);
+          else if (item && Array.isArray(item.messages)) {
+            let sys = 'Speak as God.', u = '', a = '';
+            for (const m of item.messages) {
+              if (m.role === 'system') sys = m.content || sys;
+              else if (m.role === 'user') u = m.content || '';
+              else if (m.role === 'assistant' || m.role === 'god') a = m.content || '';
+            }
+            if (u || a) pairs.push('System: ' + sys + '\nUser: ' + u + '\nGod: ' + a + '<|end|>');
+          } else if (item && typeof item === 'object') {
+            const sys = item.system || 'Speak as God.';
+            const u = item.prompt || item.user || item.instruction || item.input || item.question || '';
+            const a = item.response || item.god || item.output || item.answer || item.completion || '';
+            if (u || a) pairs.push('System: ' + sys + '\nUser: ' + u + '\nGod: ' + a + '<|end|>');
+          }
+        }
+        return { pairs, rawText: pairs.join('\n') };
+      }
+      const blocks = trimmed.split(/(?=^System:)/m).map(s => s.trim()).filter(Boolean);
+      return { pairs: blocks.length ? blocks : [trimmed], rawText: trimmed };
+    }
+
+    function validateNow() {
+      try {
+        const parsed = parseDataset(datasetText.value);
+        dsStatus.textContent = parsed.pairs.length + ' pairs ready';
+        dsStatus.className = 'c-green';
+      } catch (err) {
+        dsStatus.textContent = err.message;
+        dsStatus.className = 'c-red';
+      }
+    }
+
+    async function handleFileLoad(f) {
+      if (!f) return;
+      datasetText.value = await f.text();
+      validateNow();
+      appendTrainLog('Loaded ' + f.name);
+    }
+
+    datasetFile.addEventListener('change', () => handleFileLoad(datasetFile.files[0]));
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      handleFileLoad(e.dataTransfer.files[0]);
+    });
+
+    document.getElementById('load-qna-btn').addEventListener('click', async () => {
+      if (EMBEDDED_QNA) { datasetText.value = EMBEDDED_QNA; validateNow(); return; }
+      try { const r = await fetch('data/QNA.TXT'); if (r.ok) { datasetText.value = await r.text(); validateNow(); return; } } catch (_) {}
+      try { const r2 = await fetch('https://raw.githubusercontent.com/veriepicc/Elijah/main/data/QNA.TXT'); if (r2.ok) { datasetText.value = await r2.text(); validateNow(); } } catch (_) {}
+    });
+
+    document.getElementById('parse-ds-btn').addEventListener('click', validateNow);
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('tr-steps').value = btn.getAttribute('data-steps');
+        document.getElementById('tr-batch').value = btn.getAttribute('data-batch');
+        document.getElementById('tr-lr').value = btn.getAttribute('data-lr');
+        document.getElementById('tr-seq').value = btn.getAttribute('data-seq');
+      });
+    });
+
+    startTrainBtn.addEventListener('click', () => {
+      if (!isReady || isBusy) return;
+      try {
+        const parsed = parseDataset(datasetText.value);
+        if (!parsed.rawText) { dsStatus.textContent = 'Dataset is empty'; dsStatus.className = 'c-red'; return; }
+        setBusy(true);
+        worker.postMessage({
+          type: 'train',
+          cfg: {
+            mode: document.getElementById('tr-mode').value,
+            init: document.getElementById('tr-init').value,
+            steps: parseInt(document.getElementById('tr-steps').value, 10) || 15,
+            batch: parseInt(document.getElementById('tr-batch').value, 10) || 2,
+            lr: parseFloat(document.getElementById('tr-lr').value) || 0.003,
+            seq: parseInt(document.getElementById('tr-seq').value, 10) || 64,
+            pairs: parsed.pairs,
+            rawText: parsed.rawText,
+          },
+        });
+      } catch (err) {
+        appendTrainLog('ERROR: ' + err.message);
+      }
+    });
+
+    stopTrainBtn.addEventListener('click', () => { if (worker) worker.postMessage({ type: 'stop_train' }); });
+    dlCkptBtn.addEventListener('click', () => { if (worker) worker.postMessage({ type: 'get_ckpt' }); });
+
+    promptForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = promptInput.value;
+      promptInput.value = '';
+      runInput(val);
+    });
+
+    stopBtn.addEventListener('click', () => { if (worker && isBusy) worker.postMessage({ type: 'stop' }); });
+    document.querySelectorAll('.cmd-chip').forEach((btn) => {
+      btn.addEventListener('click', () => runInput(btn.getAttribute('data-cmd')));
+    });
+
+    document.getElementById('load-local-btn').addEventListener('click', async () => {
+      const fBpe = document.getElementById('file-bpe').files[0];
+      const fMod = document.getElementById('file-model').files[0];
+      if (!fBpe || !fMod) return;
+      const [bpeBuf, modelBuf] = await Promise.all([fBpe.arrayBuffer(), fMod.arrayBuffer()]);
+      startWorker(bpeBuf, modelBuf);
+    });
+
+    bootElijah();
+  </script>
+</body>
+</html>
